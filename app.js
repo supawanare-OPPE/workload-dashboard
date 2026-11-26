@@ -1030,6 +1030,10 @@
       fallbackEl.hidden = false;
     };
     imgEl.src = src;
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      imgEl.hidden = false;
+      fallbackEl.hidden = true;
+    }
   }
 
   function renderProfileAvatar() {

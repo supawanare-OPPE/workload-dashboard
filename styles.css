@@ -1438,8 +1438,9 @@ select {
   background: linear-gradient(135deg, var(--navy), var(--primary));
   cursor: pointer;
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   overflow: visible;
   transition: transform 0.15s, border-color 0.15s;
 }
@@ -1450,6 +1451,8 @@ select {
 }
 
 .profile-avatar-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1503,13 +1506,15 @@ select {
 }
 
 .profile-preview-box {
+  position: relative;
   width: 68px;
   height: 68px;
   border-radius: 50%;
   border: 2px solid #dbeafe;
   background: linear-gradient(135deg, var(--navy), var(--primary));
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
 }
