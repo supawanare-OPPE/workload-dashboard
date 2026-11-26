@@ -74,6 +74,15 @@
     el.addSheetRowBtn = document.getElementById("addSheetRowBtn");
     el.resetDefaultSheetsBtn = document.getElementById("resetDefaultSheetsBtn");
     el.saveSettingsBtn = document.getElementById("saveSettingsBtn");
+
+    el.profileAvatarBtn = document.getElementById("profileAvatarBtn");
+    el.profileAvatarImg = document.getElementById("profileAvatarImg");
+    el.profileAvatarFallback = document.getElementById("profileAvatarFallback");
+    el.settingsAvatarPreview = document.getElementById("settingsAvatarPreview");
+    el.settingsAvatarFallback = document.getElementById("settingsAvatarFallback");
+    el.profileImageUrlInput = document.getElementById("profileImageUrlInput");
+    el.profileFileInput = document.getElementById("profileFileInput");
+    el.clearProfileImageBtn = document.getElementById("clearProfileImageBtn");
   }
 
   function esc(str) {
@@ -993,8 +1002,94 @@
     document.body.classList.remove("modal-open");
   }
 
+  function normalizeImageUrl(rawUrl) {
+    const s = (rawUrl || "").trim();
+    if (!s) return "";
+    // Support Google Drive share links: /file/d/<ID>/view or ?id=<ID>
+    const driveMatch = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || s.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+    if (driveMatch) {
+      return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w400`;
+    }
+    return s;
+  }
+
+  function applyAvatarToElements(imgEl, fallbackEl, src) {
+    if (!imgEl || !fallbackEl) return;
+    if (!src) {
+      imgEl.hidden = true;
+      imgEl.removeAttribute("src");
+      fallbackEl.hidden = false;
+      return;
+    }
+    imgEl.onload = () => {
+      imgEl.hidden = false;
+      fallbackEl.hidden = true;
+    };
+    imgEl.onerror = () => {
+      imgEl.hidden = true;
+      fallbackEl.hidden = false;
+    };
+    imgEl.src = src;
+  }
+
+  function renderProfileAvatar() {
+    const custom = normalizeImageUrl(state.settings.profileImage);
+    if (custom) {
+      applyAvatarToElements(el.profileAvatarImg, el.profileAvatarFallback, custom);
+      return;
+    }
+
+    const candidates = (window.WORKLOAD_CONFIG.owner && window.WORKLOAD_CONFIG.owner.defaultAvatarCandidates) || [];
+    if (candidates.length === 0) {
+      applyAvatarToElements(el.profileAvatarImg, el.profileAvatarFallback, "");
+      return;
+    }
+
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= candidates.length) {
+        applyAvatarToElements(el.profileAvatarImg, el.profileAvatarFallback, "");
+        return;
+      }
+      const probe = new Image();
+      const candidateSrc = candidates[idx++];
+      probe.onload = () => {
+        applyAvatarToElements(el.profileAvatarImg, el.profileAvatarFallback, candidateSrc);
+      };
+      probe.onerror = tryNext;
+      probe.src = candidateSrc;
+    };
+    tryNext();
+  }
+
+  function resizeImageFileToDataUrl(file, maxSize = 320) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = Math.min(maxSize, Math.max(img.width, img.height));
+          const scale = size / Math.max(img.width, img.height);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.88));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
   function openSettingsModal() {
     el.sheetIdInput.value = state.settings.spreadsheetId;
+    el.profileImageUrlInput.value = state.settings.profileImage || "";
+    const previewSrc = normalizeImageUrl(state.settings.profileImage) || (el.profileAvatarImg.hidden ? "" : el.profileAvatarImg.src);
+    applyAvatarToElements(el.settingsAvatarPreview, el.settingsAvatarFallback, previewSrc);
     renderSheetsEditor(state.settings.sheets);
     el.settingsModal.hidden = false;
     document.body.classList.add("modal-open");
@@ -1078,7 +1173,8 @@
     return {
       spreadsheetId: newId,
       sheets: sheets.length > 0 ? sheets : window.WORKLOAD_CONFIG.defaultSheets,
-      autoRefreshMs: state.settings.autoRefreshMs
+      autoRefreshMs: state.settings.autoRefreshMs,
+      profileImage: (el.profileImageUrlInput ? el.profileImageUrlInput.value.trim() : "")
     };
   }
 
@@ -1187,9 +1283,34 @@
     });
 
     el.settingsBtn.addEventListener("click", openSettingsModal);
+    el.profileAvatarBtn.addEventListener("click", openSettingsModal);
     el.settingsClose.addEventListener("click", closeSettingsModal);
     el.settingsModal.addEventListener("click", (e) => {
       if (e.target === el.settingsModal) closeSettingsModal();
+    });
+
+    el.profileImageUrlInput.addEventListener("input", () => {
+      applyAvatarToElements(
+        el.settingsAvatarPreview,
+        el.settingsAvatarFallback,
+        normalizeImageUrl(el.profileImageUrlInput.value)
+      );
+    });
+
+    el.profileFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await resizeImageFileToDataUrl(file);
+        el.profileImageUrlInput.value = dataUrl;
+        applyAvatarToElements(el.settingsAvatarPreview, el.settingsAvatarFallback, dataUrl);
+      } catch (_) {}
+      e.target.value = "";
+    });
+
+    el.clearProfileImageBtn.addEventListener("click", () => {
+      el.profileImageUrlInput.value = "";
+      applyAvatarToElements(el.settingsAvatarPreview, el.settingsAvatarFallback, "");
     });
 
     el.addSheetRowBtn.addEventListener("click", () => {
@@ -1210,6 +1331,7 @@
     el.saveSettingsBtn.addEventListener("click", () => {
       state.settings = collectEditedSettings();
       window.WorkloadEngine.saveSettings(state.settings);
+      renderProfileAvatar();
       closeSettingsModal();
       state.activeView = "overview";
       syncData({ silent: false });
@@ -1227,6 +1349,7 @@
   function init() {
     cacheDom();
     bindGlobalEvents();
+    renderProfileAvatar();
     setupAutoRefresh();
     updateSyncHeader();
 

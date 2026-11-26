@@ -7,7 +7,9 @@ window.WORKLOAD_CONFIG = {
   owner: {
     name: "นางสาวศุภวรรณ อารีจิตรานุสรณ์",
     position: "สถาปนิก (ผู้ชำนาญการพิเศษ)",
-    unit: "หัวหน้าหน่วยสถาปัตยกรรมและผังแม่บท • กองกายภาพและสิ่งแวดล้อม"
+    unit: "หัวหน้าหน่วยสถาปัตยกรรมและผังแม่บท • กองกายภาพและสิ่งแวดล้อม",
+    initials: "ศอ",
+    defaultAvatarCandidates: ["./profile.jpg", "./profile.png", "./profile.webp", "./avatar.jpg", "./avatar.png"]
   },
   defaultSpreadsheetId: "1xY28AfPtAD2QKxRbxDnRQ13qnqCTAX2ZLA3AtxRUPwY",
   groups: [

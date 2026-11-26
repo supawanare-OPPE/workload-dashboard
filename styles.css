@@ -1427,6 +1427,127 @@ select {
   margin-top: 14px;
 }
 
+/* Profile Avatar */
+.profile-avatar-btn {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid #dbeafe;
+  padding: 0;
+  background: linear-gradient(135deg, var(--navy), var(--primary));
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.profile-avatar-btn:hover {
+  transform: scale(1.04);
+  border-color: var(--primary);
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 50%;
+  display: block;
+}
+
+.profile-avatar-img[hidden] {
+  display: none;
+}
+
+.profile-avatar-fallback {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.profile-avatar-fallback[hidden] {
+  display: none;
+}
+
+.profile-avatar-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.profile-settings-box {
+  padding: 12px 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.profile-settings-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.profile-preview-box {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid #dbeafe;
+  background: linear-gradient(135deg, var(--navy), var(--primary));
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.profile-settings-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.upload-label {
+  margin-bottom: 0 !important;
+  display: inline-flex !important;
+  cursor: pointer;
+}
+
+.help-text {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.help-text code {
+  background: #e2e8f0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
 /* Responsive */
 .sidebar-backdrop {
   position: fixed;
@@ -1501,7 +1622,8 @@ select {
   .topbar-right,
   .filter-bar,
   .page-actions,
-  .menu-toggle {
+  .menu-toggle,
+  .profile-avatar-badge {
     display: none !important;
   }
   body {

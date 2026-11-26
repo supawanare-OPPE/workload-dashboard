@@ -16,14 +16,16 @@ window.WorkloadEngine = (function () {
           sheets: Array.isArray(parsed.sheets) && parsed.sheets.length > 0
             ? parsed.sheets
             : window.WORKLOAD_CONFIG.defaultSheets,
-          autoRefreshMs: typeof parsed.autoRefreshMs === "number" ? parsed.autoRefreshMs : 0
+          autoRefreshMs: typeof parsed.autoRefreshMs === "number" ? parsed.autoRefreshMs : 0,
+          profileImage: typeof parsed.profileImage === "string" ? parsed.profileImage : ""
         };
       }
     } catch (_) {}
     return {
       spreadsheetId: window.WORKLOAD_CONFIG.defaultSpreadsheetId,
       sheets: window.WORKLOAD_CONFIG.defaultSheets,
-      autoRefreshMs: 0
+      autoRefreshMs: 0,
+      profileImage: ""
     };
   }
 

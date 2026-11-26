@@ -14,6 +14,7 @@
 - `charts.js` — กราฟสรุปเชิงโต้ตอบ (แยกตามชีท, สถานะ, รายปี PA, หน่วยงาน)
 - `app.js` — ตัวควบคุมการทำงาน ตารางเรียงลำดับ ค้นหา ส่งออก CSV และหน้าต่างรายละเอียด
 - `.nojekyll` — ปิดการประมวลผล Jekyll เพื่อให้ GitHub Pages แสดงผล Static Web ได้ทันที
+- `profile.jpg` — รูปโปรไฟล์ผู้รับผิดชอบ แสดงผลบนแถบหัวเว็บของ Dashboard อัตโนมัติ
 
 ---
 
@@ -33,6 +34,7 @@
      - `data-engine.js`
      - `charts.js`
      - `app.js`
+     - `profile.jpg`
      - `README.md`
      - `.nojekyll`
      - `.gitignore`
